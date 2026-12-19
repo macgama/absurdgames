@@ -1,0 +1,19 @@
+# Infomaniak (Apache) : remplace la page « en construction » par défaut.
+DirectoryIndex index.html
+<IfModule mod_headers.c>
+  <FilesMatch "^(index\.html)?$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.js$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <If "%{REQUEST_URI} =~ m#^/img/#">
+    Header set Cache-Control "public, max-age=2592000"
+  </If>
+</IfModule>
+# Forcer HTTPS
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
