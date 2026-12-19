@@ -1,4 +1,8 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Fabrique d'Absurdités</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="60 mini-jeux complètement idiots, à jouer seul ou entre potes sur un seul téléphone. Sans compte, sans pub, sans dignité.">
@@ -192,8 +196,17 @@ textarea{resize:none;min-height:96px}
 .tstar,.tnew{position:absolute;top:10px;right:10px;z-index:3;background:var(--ink);color:var(--sun);border-radius:999px;padding:2px 9px;font-weight:900;font-size:.8rem}.tnew{background:var(--sun);color:var(--ink);border:2px solid var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:760px){.hero{grid-template-columns:1fr}.today{transform:none}.tile-art{height:120px}.btn.big{font-size:1.3rem;padding:14px 20px}}
+/* Écrans peu hauts (petits téléphones, téléphones en paysage) : on récupère de la hauteur pour que la zone de jeu tienne à l'écran */
+@media (max-height:740px){.arena{max-height:calc(100vh - 150px);max-height:calc(100svh - 150px)}#app{padding-block:8px 16px;gap:12px}#stage{gap:12px;min-height:0}.card{padding:14px}.huge{font-size:clamp(3rem,12vh,7.5rem)}}
+@media (max-height:500px){
+  .gbar{position:relative}
+  .arena{max-height:calc(100vh - 96px);max-height:calc(100svh - 96px)}
+  .arena[style*="aspect-ratio"]{max-width:calc(100vh - 96px);max-width:calc(100svh - 96px);margin-inline:auto}
+  .pad{width:min(100%,calc((100vh - 150px) * 4 / 3));width:min(100%,calc((100svh - 150px) * 4 / 3));margin-inline:auto}
+}
 </style>
-
+</head>
+<body>
 <div id="app"></div>
 
 <script src="js/core.js" charset="utf-8"></script>
@@ -207,3 +220,5 @@ textarea{resize:none;min-height:96px}
 <script src="js/jeux-54-60.js" charset="utf-8"></script>
 <script src="js/compte.js" charset="utf-8"></script>
 <script>boot();</script>
+</body>
+</html>

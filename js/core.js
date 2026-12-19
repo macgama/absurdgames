@@ -72,7 +72,31 @@ function toast(msg, ms = 2200) {
   setTimeout(() => d.remove(), ms);
 }
 function enFix(h) { return S.lang === "en" ? String(h).replace(/ : /g, ": ").replace(/« /g, "“").replace(/ »/g, "”").replace(/ ([!?;])/g, "$1") : h; }
-function screen(html) { const st = $("#stage"); st.innerHTML = enFix(html); st.scrollTop = 0; window.scrollTo(0, 0); return st; }
+function screen(html) { const st = $("#stage"); st.innerHTML = enFix(html); st.scrollTop = 0; window.scrollTo(0, S.cur ? fitArena(st) : 0); return st; }
+// Écrans peu hauts (téléphone en paysage, petit téléphone, tablette en paysage) : la zone de jeu et les boutons placés juste dessous
+// doivent tenir à l'écran. On réduit un peu la zone si ça suffit, sinon on la réduit davantage et on défile jusqu'à elle.
+// Renvoie la position de défilement voulue.
+function fitArena(st) {
+  // offsetTop/offsetHeight plutôt que getBoundingClientRect : la carte est encore en pleine animation d'entrée (transform).
+  const absTop = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
+  const ar = st.querySelector(".arena,.pad"); if (!ar) return innerHeight < 560 ? Math.max(0, absTop(st) - 6) : 0;
+  let below = 0, n = ar.nextElementSibling;
+  while (n && below < innerHeight / 2 && (n.matches("button,.opts,.row") || n.querySelector("button"))) { below += n.offsetHeight + 12; n = n.nextElementSibling; }
+  const H = innerHeight, h0 = ar.offsetHeight, at = absTop(ar);
+  const shrink = room => {
+    ar.style.maxHeight = room + "px"; ar.style.boxSizing = "border-box";
+    if (ar.classList.contains("pad")) ar.style.maxWidth = Math.floor(room * 4 / 3) + "px";
+    else if (/aspect-ratio/.test(ar.getAttribute("style") || "")) { ar.style.maxWidth = room + "px"; ar.style.marginInline = "auto"; }
+  };
+  const room0 = Math.floor(H - at - below - 12);
+  if (h0 <= room0) return 0;                                   // tout tient déjà
+  if (room0 >= Math.max(160, h0 * .75)) { shrink(room0); return 0; } // un peu plus petit, sans défiler
+  const bar = document.querySelector(".gbar"), fixed = bar && getComputedStyle(bar).position === "sticky" ? bar.offsetHeight + 10 : 0;
+  const room = Math.floor(H - fixed - below - 20);
+  if (room >= 140 && h0 > room) shrink(room);
+  const top = absTop(st) - 6 - fixed, a2 = absTop(ar) - 6 - fixed;
+  return Math.max(0, Math.min(a2, Math.max(top, absTop(ar) + ar.offsetHeight + below + 8 - H)));
+}
 function on(id, fn, ev = "click") { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); return el; }
 function onAll(sel, fn) { $$(sel).forEach((el, i) => el.addEventListener("click", e => fn(el, i, e))); }
 const btn = (id, label, cls = "") => `<button class="btn ${cls}" id="${id}">${label}</button>`;
