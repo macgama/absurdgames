@@ -14,7 +14,11 @@ const META = { 1: ["#8fd16a", "🧾", "📮"], 2: ["#ff6b8b", "🐐", "🐹"], 3
   31: ["#8fb2ff", "📜", "🧦"], 32: ["#ff6f88", "🗣️", "🔊"], 33: ["#f5a8c8", "☕", "🧶"], 34: ["#7ed6c0", "⚙️", "🦖"], 35: ["#c4d96b", "🪙", "🧦"], 36: ["#ffa66b", "🎤", "🧛"], 37: ["#a8e0ff", "🥄", "🕵️"], 38: ["#bba3ff", "🤪", "✍️"], 39: ["#ff8fb8", "⏰", "💍"], 40: ["#ffb3c7", "🍷", "🥂"],
   41: ["#463a78", "👻", "🌙"], 42: ["#ffcf5c", "🦆", "📯"], 43: ["#9ec5ff", "🤐", "👑"], 44: ["#7de3a6", "🔍", "🗝️"], 45: ["#8fd3ff", "🌧️", "☀️"], 46: ["#d4a5ff", "🎧", "🕵️"], 47: ["#f4c27a", "⚖️", "🌀"], 48: ["#5fd68b", "🛋️", "📰"], 49: ["#ff9f6b", "🍳", "🙈"], 50: ["#ff7b7b", "⚡", "🗳️"],
   51: ["#8ab4ff", "⁉️", "🎙️"], 52: ["#ffb86b", "🎭", "⏱️"], 53: ["#5ecfd1", "🏝️", "🧊"],
-  54: ["#ff9f6b", "👵", "🥄"], 55: ["#ffd23f", "🏆", "🐭"], 56: ["#ffb3c7", "🥒", "🏺"], 57: ["#8fd3ff", "👨‍🍳", "🐦"], 58: ["#a98bff", "✅", "❌"], 59: ["#ff8a5c", "🦆", "🌈"], 60: ["#7de3a6", "🔮", "🥇"] };
+  54: ["#ff9f6b", "👵", "🥄"], 55: ["#ffd23f", "🏆", "🐭"], 56: ["#ffb3c7", "🥒", "🏺"], 57: ["#8fd3ff", "👨‍🍳", "🐦"], 58: ["#a98bff", "✅", "❌"], 59: ["#ff8a5c", "🦆", "🌈"], 60: ["#7de3a6", "🔮", "🥇"],
+  61: ["#9aa5b1", "🚚", "🥬"], 62: ["#6fd3c1", "🎵", "🪷"], 63: ["#ffb347", "🔥", "🧈"], 64: ["#c9bfae", "🧦", "🔑"], 65: ["#463a78", "🐐", "🌙"], 66: ["#cfc3b2", "📄", "🖋️"], 67: ["#8fd3ff", "🍷", "🧊"], 68: ["#7cc8ff", "⛈️", "🐟"], 69: ["#ffd23f", "🔎", "🐤"], 70: ["#ff8a5c", "⬅️", "➡️"],
+  71: ["#a98bff", "🥁", "🤘"], 72: ["#f4c27a", "🧺", "🌬️"], 73: ["#5a2d6b", "🥐", "👻"], 74: ["#ffb3c7", "🕯️", "💨"], 75: ["#ff9f6b", "🍝", "🤔"], 76: ["#d9b38c", "🍎", "🪨"], 77: ["#ffe27a", "🧆", "🧱"], 78: ["#9ad85c", "🚗", "🤔"], 79: ["#463a78", "💡", "👻"], 80: ["#d58cff", "🎩", "🧔"],
+  81: ["#ff6b8b", "🕶️", "🥦"], 82: ["#ff6a6a", "🔪", "🍄"], 83: ["#1d2a55", "🅿️", "👽"], 84: ["#ffcf5c", "🤡", "🤹"], 85: ["#d9b38c", "🍟", "🌍"], 86: ["#55d6a0", "🚗", "🏁"], 87: ["#eab36d", "🥓", "🌵"], 88: ["#ffd166", "🧆", "💪"], 89: ["#c9a26b", "🏺", "🪙"], 90: ["#7cc8ff", "🫘", "🍬"],
+  91: ["#5fd68b", "🍆", "📈"], 92: ["#ffd23f", "🦆", "🧊"], 93: ["#cfc3b2", "✍️", "🌀"], 94: ["#ff8fb8", "🚫", "🗣️"], 95: ["#a597ff", "🦄", "❓"], 96: ["#7ed6c0", "🎲", "🐇"], 97: ["#8fb2ff", "🏅", "🐦"], 98: ["#d29a68", "🧸", "🕰️"], 99: ["#ff7b7b", "🧁", "🥵"], 100: ["#ffd23f", "🎉", "👑"] };
 const meta = g => { const m = META[g.n] || ["#ffd23f", "✨", "🎲"]; return { c: m[0], a: m[1], b: m[2] }; };
 const isDark = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) < 120; };
 const dur = g => g.mp ? T("10-15 min", "10-15 min") : T("2-4 min", "2-4 min");
@@ -294,7 +298,7 @@ hub = function () {
   <header class="bar"><span class="brand">🏭 ${T("La Fabrique d'Absurdités", "The Absurdity Factory")}</span>${langHtml()}</header>
   <section class="hero">
     <div class="hero-txt">
-      <h1 class="logo">${T("60 jeux<small>complètement idiots</small>", "60 games<small>totally pointless</small>")}</h1>
+      <h1 class="logo">${T(`${GAMES.length} jeux<small>complètement idiots</small>`, `${GAMES.length} games<small>totally pointless</small>`)}</h1>
       <p class="hero-p">${T("Des mini-jeux absurdes à lancer en 2 secondes, sur téléphone ou ordi. Seul, ou à plusieurs autour d'un seul écran. Sans compte, sans pub, sans dignité.", "Absurd mini-games that start in 2 seconds, on phone or computer. Alone, or with friends around one screen. No account, no ads, no dignity.")}</p>
       <div class="profile">
         <div class="pf-top"><span class="pf-rank">🎖️ ${rk.name}</span><span class="pf-st">★ ${st}</span></div>
@@ -318,7 +322,7 @@ hub = function () {
   <footer class="foot">${T("Fait avec amour et beaucoup trop de temps libre · Tes scores restent sur cet appareil · Illustrations : Fluent Emoji (Microsoft, licence MIT)", "Made with love and far too much free time · Your scores stay on this device · Illustrations: Fluent Emoji (Microsoft, MIT licence)")}</footer>`;
   bindLang();
   on("rnd", () => { const fresh = GAMES.filter(g => !prog(g.n).plays); location.hash = "jeu-" + pick(fresh.length ? fresh : GAMES).n; });
-  on("shs", () => shareIt({ text: T(`🏭 60 mini-jeux complètement idiots. Je suis « ${rk.name} » avec ${st} ⭐. Je te défie de faire mieux.`, `🏭 60 totally pointless mini-games. I'm "${rk.name}" with ${st} ⭐. I dare you to do better.`), url: SITE_URL() }));
+  on("shs", () => shareIt({ text: T(`🏭 ${GAMES.length} mini-jeux complètement idiots. Je suis « ${rk.name} » avec ${st} ⭐. Je te défie de faire mieux.`, `🏭 ${GAMES.length} totally pointless mini-games. I'm "${rk.name}" with ${st} ⭐. I dare you to do better.`), url: SITE_URL() }));
   on("lgreset", () => { store.set("league", { since: Date.now(), games: 0, p: {} }); hub(); });
   onAll("[data-f]", el => { S.filter = el.dataset.f; hub(); });
 };
