@@ -131,7 +131,7 @@ function countdown(sec, elId, onEnd, onTick) {
 const EMOJIS = ["🦆", "🐙", "🥔", "🦔", "🐌", "🦩", "🧀", "🦖", "🦦", "🐸", "🦄", "🥐"];
 function askPlayers(min = 2, max = 8) {
   return new Promise(res => {
-    let names = store.get("players", []);
+    let names = store.get("players", []).slice(0, max);
     if (names.length < min) names = names.concat(Array(min - names.length).fill(""));
     const draw = () => {
       screen(`<div class="card stack">
@@ -282,14 +282,14 @@ function hub() {
   <header class="bar"><span class="tag">${GAMES.length} ${T("prototypes jouables", "playable prototypes")}</span>${langHtml()}</header>
   <section class="intro">
     <h1 class="logo">${T("La Fabrique<small>d'Absurdités</small>", "The Absurdity<small>Factory</small>")}</h1>
-    <div class="stack"><p>${T("60 petits jeux idiots, sur téléphone ou ordi. Les jeux multijoueur se jouent sur un seul appareil qu'on se passe, sans compte ni installation.", "60 silly little games for phone or computer. Multiplayer games run on one device you pass around: no account, nothing to install.")}</p>
+    <div class="stack"><p>${T(`${GAMES.length} petits jeux idiots, sur téléphone ou ordi. Les jeux multijoueur se jouent sur un seul appareil qu'on se passe, sans compte ni installation.`, `${GAMES.length} silly little games for phone or computer. Multiplayer games run on one device you pass around: no account, nothing to install.`)}</p>
     <div class="row">${btn("rnd", "🎲 " + T("Un jeu au hasard", "Random game"), "big")}</div></div>
   </section>
   <div class="filters" role="group">${[["all", T("Tous", "All")], ["solo", T("Solo", "Solo")], ["mp", T("Multijoueur", "Multiplayer")]].map(([k, l]) => `<button class="btn small alt" data-f="${k}" aria-pressed="${S.filter === k}">${l}</button>`).join("")}</div>
   <main class="grid">${list.map(g => `<a class="tile" href="#jeu-${g.n}">
     <span class="num">${g.n}</span><span class="ic">${g.icon}</span><b>${esc(T(g.name))}</b><span class="p">${esc(T(g.pitch))}</span>
     <span class="tags">${g.mp ? `<span class="tag">👥 ${g.players || "2-8"}</span>` : `<span class="tag solo">${T("Solo", "Solo")}</span>`}${g.tag ? `<span class="tag" style="background:var(--plum);color:#fff">${T(g.tag)}</span>` : ""}</span></a>`).join("")}</main>
-  <p class="foot">${T("Idées 1 à 60 de la conversation · prototypes, pas des jeux finis", "Ideas 1 to 60 from the conversation · prototypes, not finished games")}</p>`;
+  <p class="foot">${T(`Idées 1 à ${GAMES.length} · prototypes, pas des jeux finis`, `Ideas 1 to ${GAMES.length} · prototypes, not finished games`)}</p>`;
   bindLang();
   on("rnd", () => { location.hash = "jeu-" + pick(GAMES).n; });
   onAll("[data-f]", el => { S.filter = el.dataset.f; hub(); });
