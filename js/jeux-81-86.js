@@ -53,14 +53,14 @@ G({ n: 81, icon: "🥕", unit: ["clients", "guests"], stars: [14, 24, 34],
 G({ n: 82, icon: "🍕", unit: ["%", "%"], stars: [70, 82, 90],
   name: ["La Pizza Équitable", "The Fair Pizza"],
   pitch: ["Ta famille exige des parts parfaitement égales. Le couteau, lui, tourne tout seul.", "Your family demands perfectly equal slices. The knife spins by itself."],
-  how: ["Le couteau tourne autour de la pizza. Tape (ou Espace) pour couper à l'endroit indiqué. Fais le nombre de coupes demandé. Ton score est l'équité : la plus petite part comparée à la plus grande. 5 pizzas, on fait la moyenne. Au niveau 3, le couteau change de vitesse.", "The knife spins around the pizza. Tap (or Space) to cut where it points. Make the requested number of cuts. Your score is fairness: the smallest slice compared with the biggest. 5 pizzas, averaged. From level 3 the knife changes speed."],
+  how: ["Le couteau tourne autour de la pizza. Tape (ou Espace) pour couper à l'endroit indiqué. Fais le nombre de coupes demandé. Ton score est l'équité : la plus petite part comparée à la plus grande. 5 pizzas, on fait la moyenne. Au niveau 4, le couteau change de vitesse.", "The knife spins around the pizza. Tap (or Space) to cut where it points. Make the requested number of cuts. Your score is fairness: the smallest slice compared with the biggest. 5 pizzas, averaged. From level 4 the knife changes speed."],
   async start(g) {
     await intro(g);
-    const spd = L(1.4, 1.8, 2.1, 2.5, 2.9), jerk = S.level >= 3, rev = S.level >= 5;
+    const spd = L(1.2, 1.4, 1.6, 1.8, 2), jerk = S.level >= 4, rev = S.level >= 5;
     const FAM = [["Tonton qui mesure au rapporteur", "Uncle with a protractor"], ["La cousine avocate", "The lawyer cousin"], ["Le chien (il compte aussi)", "The dog (it counts too)"], ["Mamie qui dit « non non, rien pour moi »", "Grandma who says \"no no, nothing for me\""], ["Les jumeaux jaloux", "The jealous twins"]];
     let total = 0; const log = [];
     for (let r = 1; r <= 5; r++) {
-      const P = L(pick([3, 4]), pick([4, 5]), pick([4, 5, 6]), pick([5, 6, 7]), pick([6, 7, 8]));
+      const P = L(3, pick([3, 4]), pick([4, 5]), pick([4, 5]), pick([5, 6]));
       screen(`<div class="card stack center">${hud([["🍕", "nb", `${r}/5`], ["✂️", "ct", `0/${P}`]])}
         <div class="banner">👪 ${T(FAM[r - 1])} : ${T(`${P} parts égales !`, `${P} equal slices!`)}</div>
         <div class="arena" id="ar" style="width:100%;box-sizing:border-box;aspect-ratio:1;width:100%;max-width:420px;padding:0;background:#ffe9d6"><canvas id="cv"></canvas></div>
@@ -107,7 +107,7 @@ G({ n: 83, icon: "🛸", unit: ["atterrissages", "landings"], stars: [3, 6, 10],
     const hold = (id, set) => { const b = $(id); b.addEventListener("pointerdown", e => { e.preventDefault(); set(1); }); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, () => set(0))); };
     hold("#up", v => kU = v); hold("#lf", v => kL = v); hold("#rt", v => kR = v);
     keys({ ArrowUp: v => kU = v ? 1 : 0, " ": v => kU = v ? 1 : 0, ArrowLeft: v => kL = v ? 1 : 0, ArrowRight: v => kR = v ? 1 : 0 });
-    const round = () => { const w = Math.max(70, 160 - landed * 12); pad = { x: rint(w / 2 + 20, W - w / 2 - 20), w, y: H - 40 - rint(0, 80), dir: 1 }; s = { x: W / 2, y: 60, vx: windM ? rint(-30, 30) : 0, vy: 20 }; wind = windM ? rint(-windM, windM) : 0; };
+    const round = () => { const w = Math.max(70, 160 - landed * 12); pad = { x: rint(w / 2 + 20, W - w / 2 - 20), w, y: H - 40 - rint(0, 80), dir: 1 }; s = { x: W / 2, y: Math.max(60, pad.y - 340), vx: windM ? rint(-30, 30) : 0, vy: 20 }; wind = windM ? rint(-windM, windM) : 0; };
     round();
     loop(dt => {
       tm += dt;
@@ -121,7 +121,7 @@ G({ n: 83, icon: "🛸", unit: ["atterrissages", "landings"], stars: [3, 6, 10],
         const ground = Math.abs(s.x - pad.x) < pad.w / 2 ? pad.y : H - 20;
         if (s.y + 22 >= ground) {
           const onPad = Math.abs(s.x - pad.x) < pad.w / 2 - 14, soft = s.vy < maxV && Math.abs(s.vx) < 70;
-          if (onPad && soft) { landed++; setT("sc", landed); fuel = Math.min(100, fuel + 30); yay(); say(`🅿️ ${T(pick([["Garé·e ! Le moniteur coche une case.", "Parked! The instructor ticks a box."], ["Parfait. Un caddie applaudit.", "Perfect. A trolley applauds."], ["Créneau réussi. En soucoupe, c'est rare.", "Nailed the parking. Rare in a saucer."]]))}`); s.y = ground - 22; pause = 1.1; after(1100, round); }
+          if (onPad && soft) { landed++; setT("sc", landed); fuel = Math.min(100, fuel + L(50, 45, 40, 35, 30)); yay(); say(`🅿️ ${T(pick([["Garé·e ! Le moniteur coche une case.", "Parked! The instructor ticks a box."], ["Parfait. Un caddie applaudit.", "Perfect. A trolley applauds."], ["Créneau réussi. En soucoupe, c'est rare.", "Nailed the parking. Rare in a saucer."]]))}`); s.y = ground - 22; pause = 1.1; after(1100, round); }
           else { over = true; fail(); say(onPad ? `💥 ${T(`Trop vite (${Math.round(s.vy)} km/h galactiques). Le permis attendra.`, `Too fast (${Math.round(s.vy)} galactic mph). The licence will have to wait.`)}` : `💥 ${T("À côté de la place. Tu as écrasé un chariot.", "Missed the spot. You flattened a trolley.")}`);
             after(1300, () => soloEnd(pl(landed, ["atterrissage", "atterrissages"], ["landing", "landings"]), landed, [3, 6, 10], [["Recalé·e au permis", "Failed the test"], ["Conducteur·rice du dimanche cosmique", "Cosmic Sunday driver"], ["Pilote de parking", "Car-park pilot"], ["As du Créneau Interstellaire", "Interstellar Parking Ace"]], `👽 ${T("Le supermarché a mis un panneau : « Soucoupes interdites ».", "The supermarket put up a sign: \"No saucers\".")}`, "🛸")); }
         }
@@ -182,10 +182,10 @@ G({ n: 84, icon: "🦔", unit: ["jonglages", "juggles"], stars: [15, 40, 80],
 G({ n: 85, icon: "🥔", unit: ["pts", "pts"], stars: [800, 2500, 6000],
   name: ["La Fusion de Patates", "The Potato Merger"],
   pitch: ["Deux patates font une frite. Deux frites font un burger. Où ça s'arrête ? Nulle part.", "Two potatoes make a chip. Two chips make a burger. Where does it end? Nowhere."],
-  how: ["Glisse (ou flèches) pour pousser toutes les cases. Deux cases identiques qui se touchent fusionnent en l'étape suivante : 🥔 → 🍟 → 🍔 → 🍱 → 👨‍🍳 → 🏪 → 🏭 → 🏙️ → 🌍 → 🪐 → 🌌. La partie s'arrête quand plus rien ne bouge. Au niveau 1 la grille est plus grande, dès le niveau 3 des cailloux 🪨 bloquent des cases.", "Swipe (or arrow keys) to push every tile. Two identical tiles that touch merge into the next stage: 🥔 → 🍟 → 🍔 → 🍱 → 👨‍🍳 → 🏪 → 🏭 → 🏙️ → 🌍 → 🪐 → 🌌. The game ends when nothing can move. Level 1 has a bigger grid, from level 3 rocks 🪨 block some squares."],
+  how: ["Glisse (ou flèches) pour pousser toutes les cases. Deux cases identiques qui se touchent fusionnent en l'étape suivante : 🥔 → 🍟 → 🍔 → 🍱 → 👨‍🍳 → 🏪 → 🏭 → 🏙️ → 🌍 → 🪐 → 🌌. La partie s'arrête quand plus rien ne bouge. Aux niveaux 1 à 3 la grille est plus grande, aux niveaux 2, 3 et 5 des cailloux 🪨 bloquent des cases.", "Swipe (or arrow keys) to push every tile. Two identical tiles that touch merge into the next stage: 🥔 → 🍟 → 🍔 → 🍱 → 👨‍🍳 → 🏪 → 🏭 → 🏙️ → 🌍 → 🪐 → 🌌. The game ends when nothing can move. Levels 1 to 3 have a bigger grid, and on levels 2, 3 and 5 rocks 🪨 block some squares."],
   async start(g) {
     await intro(g);
-    const N = S.level === 1 ? 5 : 4, rocks = L(0, 0, 1, 2, 3);
+    const N = S.level <= 3 ? 5 : 4, rocks = L(0, 2, 3, 0, 1);
     const CH = ["🥔", "🍟", "🍔", "🍱", "👨‍🍳", "🏪", "🏭", "🏙️", "🌍", "🪐", "🌌", "✨"], COL = ["#f3e3b5", "#ffd23f", "#ffb347", "#ff8a5c", "#ff6b8b", "#d58cff", "#a98bff", "#7d8cf0", "#43b9f5", "#2ed3a0", "#1d1b2f", "#fff"];
     const ROCK = -1; let b = Array.from({ length: N }, () => Array(N).fill(0)), score = 0, over = false, best = 0;
     for (let i = 0; i < rocks; i++) { let r, c; do { r = rint(0, N - 1); c = rint(0, N - 1); } while (b[r][c]); b[r][c] = ROCK; }
