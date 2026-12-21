@@ -29,3 +29,12 @@ Tests : `?relay=off` avant le `#` coupe le relais (onglets d'un même navigateur
 Chaque push sur `main` lance le workflow « Deploy (Infomaniak) » qui envoie le site par SFTP dans
 `sites/absurdgames.manigames.online`. Secrets à créer dans le dépôt : `INFOMANIAK_HOST`,
 `INFOMANIAK_USER`, `INFOMANIAK_PASSWORD` (les mêmes que pour Minigames).
+
+## Classement mondial
+
+`js/classement.js` envoie les scores des jeux solo au serveur de classements ManiGames
+(`https://pixelsports.manigames.online/api`, dépôt `macgama/mmosports`), dans des tableaux préfixés `ag-` :
+`ag-gN-lL` (jeu N, niveau L), `ag-daily-AAAA-MM-JJ` (défi du jour) et `ag-stars` (total d'étoiles).
+Page `#classement` (onglets Étoiles, Défi du jour, Par jeu ; lien direct `#classement-N-L`), place mondiale
+sur l'écran de fin, sur la carte de résultat et dans le message partagé. Sans compte : invité avec un pseudo ;
+connecté : pseudo du compte ManiGames.

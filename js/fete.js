@@ -381,7 +381,10 @@
     $("#app").innerHTML = `<header class="gbar" style="--gc:#ffd23f">${btn("back", "←", "small alt round")}<div class="gbar-t"><span class="gbar-ic">${title.ic}</span><span class="gbar-name">${esc(title.t)}</span></div>${langHtml()}</header><main id="stage" class="party"></main>${sub ? `<p class="foot">${sub}</p>` : ""}`;
     on("back", () => { location.hash = ""; }); bindLang();
     document.title = `${title.t} · ${T("La Fabrique d'Absurdités", "The Absurdity Factory")}`;
+    if (typeof sndUi === "function") try { sndUi(); } catch (e) {} // bouton son (js/son.js)
   }
+  /* musique (js/son.js) : sur le grand écran et en ligne ; pas sur les manettes de la fête (sinon 8 téléphones jouent en même temps) */
+  const music = on => { try { if (typeof Music !== "undefined") Music.play(on ? "hub" : null); } catch (e) {} };
   const chipsHtml = (pl, opt = {}) => `<div class="scores pl">${pl.map(p => `<span class="chip ${p.ok ? "on" : ""} ${p.on === false ? "off" : ""} ${opt.me === p.id ? "me" : ""}"><span class="em">${esc(p.em)}</span>${esc(p.name)}${opt.score ? ` <span class="sc">${p.score}</span>` : ""}${p.ok ? " ✓" : ""}</span>`).join("")}</div>`;
   const boardHtml = (b, me) => `<div class="list">${b.map((p, i) => `<div class="kv ${p.id === me ? "me" : ""}"><span>${["🥇", "🥈", "🥉"][i] || `${i + 1}.`} ${esc(p.em)} ${esc(p.name)}</span><b>${+p.score} pts</b></div>`).join("")}</div>`;
   const timerBar = (ms, since = 0) => +ms ? `<div class="pbar"><i style="animation-duration:${Math.max(0, +ms - since)}ms"></i></div>` : "";
@@ -416,6 +419,7 @@
     if (!HOST) HOST = Host("fete");
     const H = HOST; H.local = null;
     frame({ ic: "🎉", t: T("Mode Fête", "Party mode") }, T("Les téléphones scannent le QR code : ils deviennent des manettes. Wi-Fi ou 4G/5G, peu importe.", "Phones scan the QR code and become controllers. Wi-Fi or 4G/5G, either works."));
+    music(true);
     loadQR().then(() => H.ui()).catch(() => {});
     let lastK = -1, lobSig = "";
     H.ui = () => {
@@ -472,6 +476,7 @@
     P.recv = m => {
       if (m.type !== "st" || m.app !== "fab") return;
       if (!P.st || !m.st || P.st.k !== m.st.k) P.kAt = Date.now();
+      if ((m.mode || "fete") !== P.mode && !S.partySolo) music(m.mode === "online");
       P.st = m.st; P.pl = m.pl || []; P.mode = m.mode || "fete"; P.seenAt = Date.now(); P.hostSeen = true;
       const me = P.pl.find(p => p.id === P.id); if (me && me.em !== P.em) P.em = me.em;
       if (P.joined && !P.pl.some(p => p.id === P.id)) P.send({ type: "join", name: P.name, em: P.em });
@@ -497,7 +502,7 @@
   }
   /* vue manette, aussi utilisée par le créateur d'un salon en ligne (avec en plus les commandes de l'hôte) */
   function padView(P, title, H) {
-    frame(title);
+    frame(title); music(!!H || P.mode === "online");
     P.lastK = -1;
     const stage = () => { const s = $("#stage"); return s && s.classList.contains("party") ? s : null; };
     let sig = "";
@@ -709,7 +714,7 @@
     if (!ps || S.cur !== ps.g) return _end(title, msg, emoji, o);
     if (S.ended === S.runId) return; S.ended = S.runId;
     const sc = o.score != null && isFinite(+o.score) ? +o.score : null;
-    cleanupTimers(); yay();
+    cleanupTimers(); yay(); S.res = null; // pas de progression enregistrée pour une manche de soirée
     const u = (o.unit || ps.g.unit) ? " " + T(o.unit || ps.g.unit) : "";
     screen(`<div class="card stack center pop"><div class="huge">${emoji}</div><h2 class="big-t">${title}</h2><div class="scorebox"><div class="sb-main"><span class="sb-n">${sc == null ? "—" : sc}</span><span class="sb-u">${esc(u)}</span></div></div><p class="muted">📡 ${T("Score envoyé ! Retour au salon…", "Score sent! Back to the room…")}</p></div>`);
     ps.done(sc);

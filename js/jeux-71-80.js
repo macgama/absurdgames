@@ -5,7 +5,7 @@
 G({ n: 71, icon: "🐹", unit: ["%", "%"], stars: [50, 75, 90],
   name: ["Le Hamster Batteur", "The Drummer Hamster"],
   pitch: ["Un hamster joue de la batterie dans un groupe de métal. Aide-le à suivre le rythme.", "A hamster drums in a metal band. Help it keep the beat."],
-  how: ["Des notes descendent sur 4 pistes. Tape la piste (ou les touches D F J K) quand la note touche la ligne. Pile dessus : parfait. Un peu à côté : bien. Ton score est ta précision en %. Plus le niveau monte, plus le morceau est rapide et chargé.", "Notes fall down 4 lanes. Tap the lane (or the D F J K keys) when the note hits the line. Bang on: perfect. A bit off: good. Your score is your accuracy in %. Higher levels mean a faster, busier song."],
+  how: ["Des notes descendent sur 4 pistes. Tape la piste (ou les touches D F J K) quand la note touche la ligne. Pile dessus : parfait. Un peu à côté : bien. Ton score est ta précision en %. Taper dans le vide fait baisser la précision. Plus le niveau monte, plus le morceau est rapide et chargé.", "Notes fall down 4 lanes. Tap the lane (or the D F J K keys) when the note hits the line. Bang on: perfect. A bit off: good. Your score is your accuracy in %. Tapping on nothing lowers your accuracy. Higher levels mean a faster, busier song."],
   async start(g) {
     await intro(g);
     const bpm = L(90, 105, 120, 135, 150), dens = L(.45, .55, .65, .75, .85), fall = L(1.6, 1.45, 1.3, 1.15, 1), chords = S.level >= 3;
@@ -26,7 +26,7 @@ G({ n: 71, icon: "🐹", unit: ["%", "%"], stars: [50, 75, 90],
       if (over) return; let bestN = null, bd = 1;
       for (const n of notes) if (!n.hit && n.l === l) { const d = Math.abs(n.t - tm); if (d < bd) { bd = d; bestN = n; } }
       if (bestN && bd < .16) { bestN.hit = 1; judged++; const p = bd < .06 ? 1 : .6; pts += p; combo++; best = Math.max(best, combo); fx.push({ l, t: 0, txt: p === 1 ? T("PARFAIT", "PERFECT") : T("BIEN", "GOOD") }); beep([196, 262, 330, 392][l] * (p === 1 ? 2 : 1), .07, "triangle", .1); }
-      else { combo = 0; beep(110, .05, "sawtooth", .04); }
+      else { combo = 0; judged += .5; beep(110, .05, "sawtooth", .04); }
       setT("cb", combo); setT("sc", acc() + " %");
     };
     $$("[data-l]").forEach(b => b.addEventListener("pointerdown", e => { e.preventDefault(); hitLane(+b.dataset.l); }));
@@ -57,10 +57,10 @@ G({ n: 71, icon: "🐹", unit: ["%", "%"], stars: [50, 75, 90],
 G({ n: 72, icon: "🥖", unit: ["pts", "pts"], stars: [9, 15, 21],
   name: ["Le Lancer de Baguette", "The Baguette Toss"],
   pitch: ["Le boulanger livre ses baguettes en les lançant par la fenêtre. Vise le panier.", "The baker delivers baguettes by throwing them out of the window. Aim for the basket."],
-  how: ["Tire en arrière depuis la baguette (comme un lance-pierre) puis lâche. Plus tu tires loin, plus elle part fort. Attention au vent 🌬️. Dans le panier : 3 points. Tout près : 1 point. 8 baguettes. Aux niveaux 1 et 2, des pointillés montrent la trajectoire.", "Pull back from the baguette (like a slingshot) and let go. The further you pull, the harder it flies. Mind the wind 🌬️. In the basket: 3 points. Very close: 1 point. 8 baguettes. On levels 1 and 2 dots show the trajectory."],
+  how: ["Tire en arrière depuis la baguette (comme un lance-pierre) puis lâche. Plus tu tires loin, plus elle part fort. Attention au vent 🌬️. Dans le panier : 3 points. Tout près : 1 point. 8 baguettes. Des pointillés montrent la trajectoire, de moins en moins loin quand le niveau monte (plus rien au niveau 5).", "Pull back from the baguette (like a slingshot) and let go. The further you pull, the harder it flies. Mind the wind 🌬️. In the basket: 3 points. Very close: 1 point. 8 baguettes. Dots show the trajectory, shorter as the level rises (none on level 5)."],
   async start(g) {
     await intro(g);
-    const windMax = L(0, 60, 110, 160, 210), guide = S.level <= 2, moveB = S.level >= 5;
+    const windMax = L(0, 60, 110, 160, 210), guide = L(60, 45, 27, 15, 0), moveB = S.level >= 5;
     const CL = ["👵", "🧔", "🧑‍🎤", "👨‍🚀", "🧙", "🐕"];
     screen(`<div class="card stack center">${hud([["🥖", "nb", "1/8"], ["⭐", "sc", 0], ["🌬️", "wd", "0"]])}
       ${arenaHtml(380, "#bde6ff")}
@@ -102,7 +102,7 @@ G({ n: 72, icon: "🥖", unit: ["pts", "pts"], stars: [9, 15, 21],
       if (wind) { ctx.fillStyle = "rgba(42,26,31,.5)"; ctx.font = "bold 22px Nunito, sans-serif"; ctx.textAlign = "center"; ctx.fillText((wind > 0 ? "🌬️ →" : "← 🌬️"), W / 2, 40); }
       if (drag) {
         const [vx, vy] = vel(drag); ctx.strokeStyle = "#2a1a1f"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(O[0], O[1]); ctx.lineTo(drag[0], drag[1]); ctx.stroke();
-        if (guide) { ctx.fillStyle = "rgba(42,26,31,.45)"; traj(O[0], O[1], vx, vy, 60).forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); }); }
+        if (guide) { ctx.fillStyle = "rgba(42,26,31,.45)"; traj(O[0], O[1], vx, vy, guide).forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); }); }
       }
       if (fly) { ctx.save(); ctx.translate(fly.x, fly.y); ctx.rotate(fly.r); emo(ctx, "🥖", 0, 0, 56); ctx.restore(); }
       else if (!busy && !over) { emo(ctx, "🥖", drag ? drag[0] : O[0], drag ? drag[1] : O[1], 56); if (!drag && k <= 2) { ctx.fillStyle = "rgba(42,26,31,.65)"; ctx.font = "bold 24px Nunito, sans-serif"; ctx.textAlign = "left"; ctx.fillText(T("← tire en arrière, puis lâche", "← pull back, then let go"), O[0] + 40, O[1] - 40); } }
@@ -288,7 +288,7 @@ G({ n: 77, icon: "🧱", unit: ["tofus", "tofus"], stars: [20, 45, 75],
     let px = W / 2, ball = null, bricks = [], broke = 0, lives = 3, over = false, wave = 0, kL = 0, kR = 0;
     const wall = () => { wave++; bricks = []; const cols = 8, rows = Math.min(7, 3 + wave), bw = (W - 40) / cols; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) bricks.push({ x: 20 + c * bw, y: 50 + r * 34, w: bw - 6, h: 28, hp: Math.random() < hard ? 2 : 1 }); };
     const serve = () => { ball = { x: px, y: H - 70, vx: 0, vy: 0, stuck: true }; };
-    const launch = () => { if (ball && ball.stuck && !over) { const sp = v0 * (1 + (wave - 1) * .12); const a = -Math.PI / 2 + (Math.random() - .5) * .8; ball.vx = Math.cos(a) * sp; ball.vy = Math.sin(a) * sp; ball.stuck = false; } };
+    const launch = () => { if (ball && ball.stuck && !over) { const sp = v0 * Math.min(1.36, 1 + (wave - 1) * .12); const a = -Math.PI / 2 + (Math.random() - .5) * .8; ball.vx = Math.cos(a) * sp; ball.vy = Math.sin(a) * sp; ball.stuck = false; } };
     cv.addEventListener("pointerdown", e => { px = clamp(cpos(cv, e)[0], pw / 2, W - pw / 2); launch(); }); cv.addEventListener("pointermove", e => { px = clamp(cpos(cv, e)[0], pw / 2, W - pw / 2); });
     keys({ ArrowLeft: v => kL = v ? 1 : 0, ArrowRight: v => kR = v ? 1 : 0, " ": v => v && launch() });
     wall(); serve();
@@ -302,7 +302,7 @@ G({ n: 77, icon: "🧱", unit: ["tofus", "tofus"], stars: [20, 45, 75],
             if (ball.x < 12 || ball.x > W - 12) { ball.vx *= -1; ball.x = clamp(ball.x, 12, W - 12); }
             if (ball.y < 12) { ball.vy = Math.abs(ball.vy); }
             if (ball.vy > 0 && ball.y > H - 60 && ball.y < H - 36 && Math.abs(ball.x - px) < pw / 2 + 10) {
-              const off = (ball.x - px) / (pw / 2), sp = Math.hypot(ball.vx, ball.vy) * 1.01; const a = -Math.PI / 2 + off * 1.05; ball.vx = Math.cos(a) * sp; ball.vy = Math.sin(a) * sp; beep(330, .04, "sine");
+              const off = (ball.x - px) / (pw / 2), sp = Math.min(Math.hypot(ball.vx, ball.vy) * 1.01, v0 * 1.6); const a = -Math.PI / 2 + off * 1.05; ball.vx = Math.cos(a) * sp; ball.vy = Math.sin(a) * sp; beep(330, .04, "sine");
             }
             for (const b of bricks) {
               if (b.hp <= 0) continue;
@@ -334,7 +334,7 @@ G({ n: 77, icon: "🧱", unit: ["tofus", "tofus"], stars: [20, 45, 75],
 G({ n: 78, icon: "🐔", unit: ["traversées", "crossings"], stars: [3, 6, 10],
   name: ["La Poule Philosophe", "The Philosopher Chicken"],
   pitch: ["Pourquoi la poule traverse-t-elle la route ? Elle-même se pose la question.", "Why did the chicken cross the road? It's asking itself the same thing."],
-  how: ["Fais traverser la poule jusqu'en haut avec les flèches, les boutons ou en glissant. Évite les voitures. Chaque traversée réussie lui donne une nouvelle réponse philosophique, et la circulation accélère. 3 vies, 90 secondes.", "Get the chicken across to the top with the arrow keys, the buttons or a swipe. Avoid the cars. Each successful crossing gives it a new philosophical answer, and the traffic speeds up. 3 lives, 90 seconds."],
+  how: ["Fais traverser la poule jusqu'en haut avec les flèches, les boutons ou en glissant. Évite les voitures. Chaque traversée réussie lui donne une nouvelle réponse philosophique, et la circulation accélère (jusqu'à un certain point). 3 vies, 90 secondes.", "Get the chicken across to the top with the arrow keys, the buttons or a swipe. Avoid the cars. Each successful crossing gives it a new philosophical answer, and the traffic speeds up (up to a point). 3 lives, 90 seconds."],
   async start(g) {
     await intro(g);
     const spd = L(110, 140, 170, 200, 230), dens = L(.6, .75, .9, 1, 1.1);
@@ -347,9 +347,9 @@ G({ n: 78, icon: "🐔", unit: ["traversées", "crossings"], stars: [3, 6, 10],
       <div class="say" id="say">🐔 ${T("« Je vais traverser. Je ne sais pas encore pourquoi. »", "\"I'm going to cross. I don't know why yet.\"")}</div></div>`);
     const { cv, ctx, W, H } = canvasSetup();
     const RH = H / ROWS, CW = W / 9; let cx = 4, cy = ROWS - 1, score = 0, lives = 3, over = false, inv = 0;
-    const lanes = []; for (let r = 1; r < ROWS - 1; r++) { if (r === 4) { lanes.push(null); continue; } const d = r % 2 ? 1 : -1; const v = spd * (0.7 + Math.random() * .7) * d; const cars = []; let x = Math.random() * 200; while (x < W + 200) { cars.push({ x, e: pick(["🚗", "🚕", "🚙", "🚌", "🚚", "🛻", "🏍️"]) }); x += rint(170, 330) / dens; } lanes.push({ r, v, cars }); }
+    const lanes = []; for (let r = 1; r < ROWS - 1; r++) { if (r === 4) { lanes.push(null); continue; } const d = r % 2 ? 1 : -1; const v = spd * (0.7 + Math.random() * .7) * d; const cars = []; let x = Math.random() * 200; while (x < W + 200) { cars.push({ x, e: pick(["🚗", "🚕", "🚙", "🚌", "🚚", "🛻", "🏍️"]) }); x += rint(170, 330) / dens; } lanes.push({ r, v, v0: v, cars }); }
     const mv = d => { if (over) return; const D = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }[d]; cx = clamp(cx + D[0], 0, 8); cy = clamp(cy + D[1], 0, ROWS - 1); beep(500, .03, "sine");
-      if (cy === 0) { score++; setT("sc", score); yay(); say("🐔 " + T(WHY[(score - 1) % WHY.length])); cy = ROWS - 1; lanes.forEach(l => l && (l.v *= 1.12)); } };
+      if (cy === 0) { score++; setT("sc", score); yay(); say("🐔 " + T(WHY[(score - 1) % WHY.length])); cy = ROWS - 1; lanes.forEach(l => l && (l.v = Math.sign(l.v) * Math.min(Math.abs(l.v) * 1.12, Math.abs(l.v0) * 1.8))); } };
     ["L", "R", "U", "D"].forEach(d => on("d" + d, () => mv(d))); swipe(cv, mv);
     cv.addEventListener("click", e => { const [x, y] = cpos(cv, e); const hx = cx * CW + CW / 2, hy = cy * RH + RH / 2; if (Math.abs(x - hx) > Math.abs(y - hy)) mv(x > hx ? "R" : "L"); else mv(y > hy ? "D" : "U"); });
     keys({ ArrowLeft: v => v && mv("L"), ArrowRight: v => v && mv("R"), ArrowUp: v => v && mv("U"), ArrowDown: v => v && mv("D") });
@@ -400,7 +400,7 @@ G({ n: 79, icon: "🏰", unit: ["salles", "rooms"], stars: [2, 4, 6],
   } });
 
 /* 80. Les Moustaches Égarées : memory */
-G({ n: 80, icon: "🥸", unit: ["coups", "moves"], low: true, stars: () => { const p = L(6, 8, 10, 12, 15); return [p * 3, Math.round(p * 2.2), Math.round(p * 1.6)]; },
+G({ n: 80, icon: "🥸", unit: ["coups", "moves"], low: true, stars: () => { const p = L(6, 8, 10, 12, 15), mix = S.level >= 4; return [p * 3, Math.round(p * (mix ? 2.4 : 2.2)), Math.round(p * (mix ? 1.85 : 1.6))]; },
   name: ["Les Moustaches Égarées", "The Lost Moustaches"],
   pitch: ["Au vestiaire du Club des Moustachus, tout est mélangé. Retrouve les paires.", "At the Moustache Club cloakroom everything got mixed up. Find the pairs."],
   how: ["Retourne deux cartes. Si elles sont identiques, la paire reste découverte. Sinon, elles se retournent. Trouve toutes les paires en le moins de coups possible. Au niveau 4, les cartes se mélangent une fois en cours de partie.", "Flip two cards. If they match, the pair stays face up. If not, they flip back. Find every pair in as few moves as possible. On level 4 and up, the cards get shuffled once mid-game."],
