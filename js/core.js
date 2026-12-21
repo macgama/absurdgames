@@ -6,6 +6,17 @@ const store = {
   set(k, v) { try { localStorage.setItem("fab_" + k, JSON.stringify(v)); } catch (e) {} }
 };
 S.lang = store.get("lang", (navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en");
+/* ?lang=en ou ?lang=fr (liens partagés depuis la version anglaise, page en/) : impose la langue de la visite,
+   et ne devient la préférence que si le visiteur n'en avait pas encore choisi une */
+try {
+  const ql = new URLSearchParams(location.search).get("lang");
+  if (ql === "fr" || ql === "en") {
+    if (store.get("lang", null) == null) store.set("lang", ql);
+    S.lang = ql;
+    /* on retire le paramètre de l'adresse : un rechargement garde ensuite le choix fait avec le bouton FR/EN */
+    const u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  }
+} catch (e) {}
 
 /* --- texte --- */
 const T = (fr, en) => Array.isArray(fr) ? fr[S.lang === "fr" ? 0 : 1] : (S.lang === "fr" ? fr : en);

@@ -4,6 +4,13 @@
 
 Émojis 3D : Microsoft Fluent Emoji (licence MIT).
 
+## Langues
+
+Tout le site est bilingue FR/EN (`T(fr, en)` dans le code) : la langue suit celle du navigateur, le bouton FR/EN la change.
+`?lang=en` ou `?lang=fr` impose la langue d'une visite. La page `en/` porte les aperçus de lien en anglais
+(`cover-en.png`, générée depuis `tools/cover-en.html`) puis renvoie sur le site en anglais en gardant le `#`.
+Les liens partagés depuis la version anglaise passent par `en/`.
+
 ## Compte ManiGames
 
 `js/compte.js` branche le compte ManiGames partagé (module `https://manigames.online/compte/compte.js`) :
