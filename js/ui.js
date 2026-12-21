@@ -262,7 +262,7 @@ end = function (title, msg = "", emoji = "🏁", o = {}) {
     z.innerHTML = shareSheet(brag, u, url2); bindShare(brag, u, () => new Promise(r => cv.toBlob(r, "image/png")));
     if (hasScore) { const b = $("#shr"); if (b) b.innerHTML = "🥊 " + T("Défier mes potes", "Challenge my friends"); }
   }).catch(() => { const z = $("#shz"); if (z) { z.innerHTML = shareSheet(brag, gameUrl(g), null); bindShare(brag, gameUrl(g)); } });
-  mk();
+  mk(); S.remakeCard = mk; // refait la carte (ex. quand la place au classement mondial arrive)
   on("nick", () => { store.set("nick", clean($("#nick").value, 14)); mk(); }, "change");
 };
 toast = function (msg, ms = 2200) {
