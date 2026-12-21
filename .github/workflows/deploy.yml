@@ -19,7 +19,7 @@ jobs:
       - name: Préparer les fichiers du site
         run: |
           mkdir -p dist
-          cp -r index.html cover.png img js .htaccess dist/
+          cp -r index.html cover.png cover-en.png en img js .htaccess dist/
       - name: Envoi SFTP
         env:
           HOST: ${{ secrets.INFOMANIAK_HOST }}

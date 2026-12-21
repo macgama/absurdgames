@@ -5,7 +5,8 @@
 
 const ARTIFACT_URL = "https://claude.ai/artifact/2CrXFDs5NLRdqeaAEiJFWb";
 const IN_ARTIFACT = !!(window.claude) || /claudeusercontent|claude\.ai|claude\.site/.test(location.hostname) || location.protocol === "file:";
-const SITE_URL = () => IN_ARTIFACT ? ARTIFACT_URL : location.origin + location.pathname;
+/* en anglais, les liens partagés passent par en/ : aperçu de lien en anglais, puis retour sur le site en anglais */
+const SITE_URL = () => IN_ARTIFACT ? ARTIFACT_URL : location.origin + location.pathname.replace(/(index\.html)?$/, "") + (S.lang === "en" ? "en/" : "");
 
 /* --- jaquettes : couleur + deux émojis d'accompagnement par jeu --- */
 const META = { 1: ["#8fd16a", "🧾", "📮"], 2: ["#ff6b8b", "🐐", "🐹"], 3: ["#ffb347", "🧊", "💡"], 4: ["#a98bff", "❓", "🎙️"], 5: ["#ffd23f", "🪨", "✂️"], 6: ["#7cc8ff", "🧦", "🌈"], 7: ["#d9b38c", "🚪", "😤"], 8: ["#6fd3c1", "🎹", "🧍"], 9: ["#9ad85c", "🍆", "💘"], 10: ["#7d8cf0", "🛏️", "💤"],
