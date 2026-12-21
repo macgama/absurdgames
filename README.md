@@ -11,6 +11,19 @@ sans compte, tout reste dans le navigateur ; connecté, la progression (clés `f
 joueurs et ligue de soirée) est sauvegardée en ligne, fusionnée sans perte, et un résumé s'affiche sur
 https://manigames.online/compte/.
 
+## Mode Fête et Mode En ligne
+
+`js/fete.js` ajoute trois pages : `#fete` (grand écran avec QR code, les téléphones deviennent des manettes),
+`#enligne` (chacun chez soi : on crée un salon et on envoie le lien) et `#salon-CODE` (la manette).
+9 épreuves (course d'escargots, Vrai ou Bidon, majorité absurde, réflexe, estimation, 10 secondes pile,
+patate chaude, excuse bidon, et un jeu solo de la Fabrique joué en même temps sur chaque téléphone).
+
+Liaison temps réel : le relais Colyseus « fete » du serveur ManiGames (`wss://pixelsports.manigames.online`,
+le même que le Mode Fête de Minigames), avec un code de salon de 4 lettres. Rien à installer côté serveur.
+Bibliothèques dans `js/lib/` (chargées seulement sur ces pages) : `@colyseus/sdk` 0.18 et `qrcode-generator` (MIT).
+Tests : `?relay=off` avant le `#` coupe le relais (onglets d'un même navigateur seulement) ;
+`?ep=race,bomb,solo` impose le programme de la soirée.
+
 ## Mise en ligne
 
 Chaque push sur `main` lance le workflow « Deploy (Infomaniak) » qui envoie le site par SFTP dans
